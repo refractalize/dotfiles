@@ -500,6 +500,14 @@ binds {
     // Note: the entire command goes as a single argument in the end.
     // Mod+T { spawn "bash" "-c" "notify-send hello && exec alacritty"; }
 
+    // Screen brightness controls.
+    XF86MonBrightnessUp allow-inhibiting=false allow-when-locked=true { spawn "brightnessctl" "-d" "apple-panel-bl" "set" "+10%"; }
+    XF86MonBrightnessDown allow-inhibiting=false allow-when-locked=true { spawn "brightnessctl" "-d" "apple-panel-bl" "set" "10%-"; }
+
+    // Keyboard backlight brightness controls.
+    XF86KbdBrightnessUp allow-inhibiting=false allow-when-locked=true { spawn "brightnessctl" "-d" "kbd_backlight" "set" "+10%"; }
+    XF86KbdBrightnessDown allow-inhibiting=false allow-when-locked=true { spawn "brightnessctl" "-d" "kbd_backlight" "set" "10%-"; }
+
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
     XF86AudioRaiseVolume allow-inhibiting=false allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "3"; }

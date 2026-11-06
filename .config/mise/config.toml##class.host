@@ -14,3 +14,15 @@ minimum_release_age = "7d"
 
 [settings.status]
 show_env = true
+
+[tasks.win11]
+description = "Connect to win11 with FreeRDP"
+run = '''
+xfreerdp \
+  /v:win11 \
+  /u:timmacfarlane \
+  /d:AzureAD \
+  /sec:tls \
+  /dynamic-resolution \
+  /tune:FreeRDP_RedirectWebAuthN:TRUE
+'''
