@@ -49,10 +49,6 @@ return {
     ft = { "graphql" },
   },
   {
-    "refractalize/vim-mochajs",
-    ft = { "javascriptreact", "javascript" },
-  },
-  {
     "google/vim-jsonnet", -- jsonnet language support
     ft = { "jsonnet" },
   },
