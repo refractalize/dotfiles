@@ -121,14 +121,16 @@ output "DP-2" {
 output "HDMI-A-1" {
     mode "3840x2160@60.000"
     scale 1
-    position x=0 y=0
+    layout {
+        default-column-width { proportion 0.25; }
+        center-focused-column "always"
+    }
 }
 
 output "eDP-1" {
     mode "3024x1890@120.000"
     scale 1.5
     // Logical width is 2016; center below the 3840-wide HDMI output.
-    position x=912 y=2160
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -758,3 +760,5 @@ debug {
 include "dms/input.kdl"
 include "dms/layout.kdl"
 include "dms/windowrules.kdl"
+include "dms/cursor.kdl"
+include "dms/outputs.kdl"
