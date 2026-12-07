@@ -1,0 +1,29 @@
+[target]
+host = "default"
+
+[session]
+workdir = "/home/tim"
+
+[session.env]
+SSH_AUTH_SOCK = "/run/ssh-agent.sock"
+
+[services.secrets]
+config = "../forbes.toml"
+client_binary = "/home/tim/.local/bin/enclo-container-client"
+remote_proxy_port = 18080
+proxy_mode = "explicit"
+
+[services.agent_skills]
+enabled = true
+agents = ["agents", "claude"]
+
+[services.web]
+allow_http = true
+allow_https = true
+http_server = "enclo"
+https_server = "enclo-https"
+ca_certificate = "../certs/caddy-preview-root.pem"
+socket_directory = "/dev/shm/enclo-web-1000"
+
+[services.tunnel]
+enabled = true

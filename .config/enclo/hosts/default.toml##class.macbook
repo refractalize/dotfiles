@@ -1,0 +1,13 @@
+[container]
+image = "localhost/dev-container:latest"
+timezone = "local"
+keep_groups = true
+pids_limit = 8192
+volumes = ["/Volumes/dev:/Volumes/dev"]
+
+[ssh]
+user = "tim"
+
+[[instance_volumes]]
+name = "home"
+target = { home = true }
