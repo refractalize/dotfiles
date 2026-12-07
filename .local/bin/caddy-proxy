@@ -70,6 +70,60 @@ def cmd_add(hostname: str, port: str) -> None:
         sys.exit(1)
 
 
+def configure_aws(config: dict[str, Any], port: str) -> None:
+    """Replace only our AWS routes/policy, preserving the rest of the config."""
+    server = config["apps"]["http"]["servers"][SERVER_NAME]
+    routes = server.setdefault("routes", [])
+    owned_ids = {"aws", "aws-wildcard"}
+    positions = [i for i, route in enumerate(routes) if route.get("@id") in owned_ids]
+    position = min(positions) if positions else 0
+    routes[:] = [route for route in routes if route.get("@id") not in owned_ids]
+    upstream = f"localhost:{port}"
+    aws_routes = []
+    for route_id, host in (("aws", "aws.localhost"), ("aws-wildcard", "*.aws.localhost")):
+        proxy: dict[str, Any] = {
+            "handler": "reverse_proxy",
+            "upstreams": [{"dial": upstream}],
+        }
+        if route_id == "aws":
+            proxy["headers"] = {"request": {"set": {
+                "Host": [upstream], "X-Forwarded-Host": [upstream],
+            }}}
+        aws_routes.append({
+            "@id": route_id,
+            "match": [{"host": [host]}],
+            "handle": [proxy],
+            "terminal": True,
+        })
+    routes[position:position] = aws_routes
+    policies = config["apps"].setdefault("tls", {}).setdefault("automation", {}).setdefault("policies", [])
+    policies[:] = [policy for policy in policies if policy.get("@id") != "aws-local-tls"]
+    policies.insert(0, {
+        "@id": "aws-local-tls",
+        "subjects": ["aws.localhost", "*.aws.localhost"],
+        "issuers": [{"module": "internal"}],
+    })
+
+
+def cmd_add_aws(port: str) -> None:
+    status, config = api("GET", "/config/")
+    if status != 200:
+        print(f"Error: {status} {config}", file=sys.stderr)
+        sys.exit(1)
+    try:
+        configure_aws(config, port)
+    except (KeyError, TypeError):
+        print("Error: run caddy-proxy init first.", file=sys.stderr)
+        sys.exit(1)
+    # Caddy validates and atomically loads the complete configuration. A failed
+    # load leaves the running configuration intact, unlike delete-then-add.
+    status, body = api("POST", "/load", config)
+    if status not in (200, 201):
+        print(f"Error: {status} {body}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Added proxies: aws.localhost and *.aws.localhost -> localhost:{port} (internal TLS)")
+
+
 def cmd_list(as_json: bool) -> None:
     status, body = api("GET", f"/config/apps/http/servers/{SERVER_NAME}/routes")
     if status != 200:
@@ -93,6 +147,25 @@ def cmd_list(as_json: bool) -> None:
         print(f"{'-' * 30} {'-' * 5}")
         for e in entries:
             print(f"{e['hostname']:<30} {e['port']}")
+
+
+def cmd_remove_aws() -> None:
+    status, config = api("GET", "/config/")
+    if status != 200:
+        print(f"Error: {status} {config}", file=sys.stderr)
+        sys.exit(1)
+    config = config or {}
+    apps = config.get("apps", {})
+    server = apps.get("http", {}).get("servers", {}).get(SERVER_NAME, {})
+    routes = server.get("routes", [])
+    routes[:] = [route for route in routes if route.get("@id") not in {"aws", "aws-wildcard"}]
+    policies = apps.get("tls", {}).get("automation", {}).get("policies", [])
+    policies[:] = [policy for policy in policies if policy.get("@id") != "aws-local-tls"]
+    status, body = api("POST", "/load", config)
+    if status not in (200, 201):
+        print(f"Error: {status} {body}", file=sys.stderr)
+        sys.exit(1)
+    print("Removed AWS proxy routes and internal TLS policy (if present).")
 
 
 def cmd_remove(hostname: str) -> None:
@@ -121,6 +194,8 @@ def usage() -> None:
     print("  caddy-proxy init [--high-ports]")
     print("  caddy-proxy add HOSTNAME PORT")
     print("  caddy-proxy remove HOSTNAME")
+    print("  caddy-proxy add-aws PORT")
+    print("  caddy-proxy remove-aws")
     print("  caddy-proxy clear")
     print("  caddy-proxy list [--json]")
     sys.exit(1)
@@ -138,6 +213,10 @@ if __name__ == "__main__":
             cmd_init(use_high_ports=True)
         case ["add", hostname, port]:
             cmd_add(hostname, port)
+        case ["add-aws", port]:
+            cmd_add_aws(port)
+        case ["remove-aws"]:
+            cmd_remove_aws()
         case ["remove", hostname]:
             cmd_remove(hostname)
         case ["clear"]:

@@ -19,6 +19,11 @@ RUN dnf copr enable -y atim/starship && \
 
 # Terra's Ghostty subpackages overlap with files bundled in Scottames' package.
 RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:scottames:ghostty' ghostty && \
+    case "$(rpm --eval '%{_arch}')" in \
+        x86_64) ssm_platform=linux_64bit ;; \
+        aarch64) ssm_platform=linux_arm64 ;; \
+        *) echo "Unsupported Session Manager architecture" >&2; exit 1 ;; \
+    esac && \
     dnf install -y \
     glibc-langpack-en \
     zsh \
@@ -29,7 +34,7 @@ RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:scottames:ghostty
     fzf \
     nvim \
     awscli2 \
-    https://s3.amazonaws.com/session-manager-downloads/plugin/latest/linux_64bit/session-manager-plugin.rpm \
+    "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/${ssm_platform}/session-manager-plugin.rpm" \
     direnv \
     rust \
     cargo \
@@ -38,12 +43,21 @@ RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:scottames:ghostty
     fd \
     starship \
     docker-ce-cli \
-    podman-remote \
+    systemd \
+    podman \
+    podman-compose \
+    fuse-overlayfs \
+    slirp4netns \
+    shadow-utils-subid \
+    libcap \
+    python3 \
     terraform \
     gh \
+    codex \
     yadm \
     mise \
     caddy \
+    chromium \
     code \
     zed \
     restic \
@@ -73,3 +87,10 @@ RUN arch="$(rpm --eval '%{_arch}')" && \
     esac && \
     dnf install -y "https://persistent.oaistatic.com/codex-app-prod/linux/rpm/latest/chatgpt.${arch}.rpm" && \
     dnf clean all
+
+# Nested Podman runtime setup is supplied by Enclo's nested_podman module.
+
+# Resolve unqualified image names using Docker Hub only.
+COPY <<'ENCLO_REGISTRY_SEARCH' /etc/containers/registries.conf.d/999-enclo-search.conf
+unqualified-search-registries = ["docker.io"]
+ENCLO_REGISTRY_SEARCH

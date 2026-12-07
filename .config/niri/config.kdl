@@ -121,14 +121,16 @@ output "DP-2" {
 output "HDMI-A-1" {
     mode "3840x2160@60.000"
     scale 1
-    position x=0 y=0
+    layout {
+        default-column-width { proportion 0.25; }
+        center-focused-column "always"
+    }
 }
 
 output "eDP-1" {
     mode "3024x1890@120.000"
     scale 1.5
     // Logical width is 2016; center below the 3840-wide HDMI output.
-    position x=912 y=2160
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -500,6 +502,14 @@ binds {
     // Note: the entire command goes as a single argument in the end.
     // Mod+T { spawn "bash" "-c" "notify-send hello && exec alacritty"; }
 
+    // Screen brightness controls.
+    XF86MonBrightnessUp allow-inhibiting=false allow-when-locked=true { spawn "brightnessctl" "-d" "apple-panel-bl" "set" "+10%"; }
+    XF86MonBrightnessDown allow-inhibiting=false allow-when-locked=true { spawn "brightnessctl" "-d" "apple-panel-bl" "set" "10%-"; }
+
+    // Keyboard backlight brightness controls.
+    XF86KbdBrightnessUp allow-inhibiting=false allow-when-locked=true { spawn "brightnessctl" "-d" "kbd_backlight" "set" "+10%"; }
+    XF86KbdBrightnessDown allow-inhibiting=false allow-when-locked=true { spawn "brightnessctl" "-d" "kbd_backlight" "set" "10%-"; }
+
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
     XF86AudioRaiseVolume allow-inhibiting=false allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "3"; }
@@ -750,3 +760,5 @@ debug {
 include "dms/input.kdl"
 include "dms/layout.kdl"
 include "dms/windowrules.kdl"
+include "dms/cursor.kdl"
+include "dms/outputs.kdl"
