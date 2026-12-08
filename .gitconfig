@@ -44,8 +44,6 @@
 	defaultBranch = main
 [fetch]
 	prune = true
-[include]
-  path = ~/.gitconfig.local
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
@@ -60,5 +58,8 @@
 	helper = 
 	helper = !/usr/bin/gh auth git-credential
 [credential "https://gist.github.com"]
-	helper = 
+	helper =
 	helper = !/usr/bin/gh auth git-credential
+# Last, so per-host settings in .gitconfig.local override the shared ones above.
+[include]
+  path = ~/.gitconfig.local

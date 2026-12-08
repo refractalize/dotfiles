@@ -1,2 +1,11 @@
 [tasks.build]
-run = "podman build -t dev-container --no-cache -f Containerfile.dev < /dev/null"
+dir = "{{config_root}}"
+# DEV_UID is the Podman machine's rootless UID, which keep-id maps to the SSH user.
+run = """
+set -eu
+context=$(mktemp -d)
+trap 'rmdir "$context"' EXIT
+uid=$(podman info --format '{% raw %}{{(index .Host.IDMappings.UIDMap 0).HostID}}{% endraw %}')
+podman build --no-cache -t localhost/dev-container:latest --build-arg DEV_UID="$uid" \
+  -f "$PWD/Containerfile.dev" "$context" < /dev/null
+"""

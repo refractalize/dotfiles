@@ -1,2 +1,10 @@
 [credential]
     helper = osxkeychain
+# Homebrew installs gh outside /usr/bin. The empty helper clears the shared
+# /usr/bin/gh entry from ~/.gitconfig before adding this one.
+[credential "https://github.com"]
+    helper =
+    helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+    helper =
+    helper = !/opt/homebrew/bin/gh auth git-credential

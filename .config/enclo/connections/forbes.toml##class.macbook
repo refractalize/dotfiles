@@ -1,0 +1,21 @@
+[target]
+host = "forbes"
+
+[session]
+workdir = "/home/tim"
+
+# SSH sessions don't inherit the container's locale; without this zsh runs in the
+# C locale and mangles UTF-8 input and prompt glyphs.
+[session.env]
+LANG = "en_US.UTF-8"
+
+[services.secrets]
+config = "../secrets.toml"
+client_binary = "/Users/tim/.local/bin/linux/enclo-container-client"
+remote_proxy_port = 18080
+proxy_mode = "explicit"
+
+# Installs the enclo skill (secrets, authenticated HTTP, AWS) for agents in the container.
+[services.agent_skills]
+enabled = true
+agents = ["agents", "claude"]
