@@ -19,6 +19,19 @@ proxy_mode = "explicit"
 enabled = true
 agents = ["agents", "claude"]
 
+# Publish target web servers through the Homebrew Caddy (/opt/homebrew/etc/Caddyfile),
+# run as root so it can listen on loopback ports 80/443 like the Linux host. Its CA
+# root is copied here because enclo cannot read Caddy's root-owned storage.
+[services.web]
+allow_http = true
+allow_https = true
+http_server = "enclo"
+https_server = "enclo-https"
+ca_certificate = "../certs/caddy-preview-root.pem"
+
+[services.tunnel]
+enabled = true
+
 # Run gh through the secrets proxy when tools call it by name in the container.
 [services.shims]
 programs = ["gh"]
