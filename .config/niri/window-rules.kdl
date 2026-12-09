@@ -112,3 +112,13 @@ window-rule {
     match app-id="xfreerdp"
     open-on-workspace "windows"
 }
+
+window-rule {
+    match app-id="com.anthropic.Claude"
+    open-on-workspace "ai"
+}
+
+window-rule {
+    match app-id="Chatgpt"
+    open-on-workspace "ai"
+}

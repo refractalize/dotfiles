@@ -1,0 +1,11 @@
+[tasks."niri:wake-monitors"]
+description = "Restore the DisplayPort signals after sleep"
+run = '''
+for output in DP-2 DP-3; do
+  niri msg output "$output" off
+  sleep 2
+  niri msg output "$output" on
+  sleep 2
+done
+niri msg action power-on-monitors
+'''

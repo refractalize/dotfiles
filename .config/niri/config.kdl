@@ -104,35 +104,6 @@ input {
     position x=1280 y=0
 }
 
-output "DP-3" {
-    position x=0 y=0
-    focus-at-startup
-    // half screen
-    // mode "1920x1080@60.000"
-    scale 1
-}
-
-output "DP-2" {
-    scale 1
-    // half screen
-    // mode "1920x1080@60.000"
-}
-
-output "HDMI-A-1" {
-    mode "3840x2160@60.000"
-    scale 1
-    layout {
-        default-column-width { proportion 0.25; }
-        center-focused-column "always"
-    }
-}
-
-output "eDP-1" {
-    mode "3024x1890@120.000"
-    scale 1.5
-    // Logical width is 2016; center below the 3840-wide HDMI output.
-}
-
 // Settings that influence how windows are positioned and sized.
 // Find more information on the wiki:
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Layout
@@ -495,7 +466,6 @@ binds {
     Mod+Ctrl+Alt+Shift+S allow-when-locked=true hotkey-overlay-title="Suspend the system" { spawn "systemctl" "suspend"; }
     Mod+B hotkey-overlay-title="Bluetooth" { spawn "vicinae" "vicinae://launch/@Gelei/store.vicinae.bluetooth/devices"; }
     Mod+C { spawn "vicinae" "vicinae://launch/@timmacfarlane/niri-worktrees/create-branch"; }
-    Mod+Shift+W { spawn "skwd-wall-v2"; }
     Mod+MouseMiddle hotkey-overlay-title="Overview" { toggle-overview; }
 
     // You can also use a shell. Do this if you need pipes, multiple commands, etc.
@@ -730,6 +700,11 @@ cursor {
 workspace "config" {
     open-on-output "DP-3"
 }
+
+workspace "ai" {
+    open-on-output "DP-3"
+}
+
 workspace "web" {
     open-on-output "DP-2"
 }
@@ -762,3 +737,4 @@ include "dms/layout.kdl"
 include "dms/windowrules.kdl"
 include "dms/cursor.kdl"
 include "dms/outputs.kdl"
+include optional=true "outputs.local.kdl"
