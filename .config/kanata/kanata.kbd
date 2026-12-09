@@ -41,9 +41,10 @@
         (multi (layer-while-held nav) (on-release release-vkey switcher-cmd)))
 
   ;; App switcher: hold Space, tap R (next) / E (previous), release Space.
-  ;; Cmd stays held between taps so the switcher stays open.
-  app-next (multi (on-press press-vkey switcher-cmd) tab)
-  app-prev (multi (on-press press-vkey switcher-cmd) S-tab)
+  ;; Cmd stays held between taps so the switcher stays open. The taps send
+  ;; Cmd-Tab themselves because the virtual Cmd lands a moment after the Tab.
+  app-next (multi (on-press press-vkey switcher-cmd) M-tab)
+  app-prev (multi (on-press press-vkey switcher-cmd) M-S-tab)
 
   ;; Home-row mods (keyd: lettermod = permissive hold + idle guard).
   ;; keyd meta = Super, which is Cmd here.
