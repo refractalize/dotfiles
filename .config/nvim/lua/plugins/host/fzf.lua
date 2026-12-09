@@ -83,10 +83,10 @@ return {
       },
     },
 
-    opts = function(_, opts)
+    opts = function()
       local actions = require("fzf-lua.actions")
       local file_actions = {
-        ["default"] = actions.file_edit_or_qf,
+        ["enter"] = actions.file_edit_or_qf,
         ["alt-s"] = actions.file_split,
         ["alt-v"] = actions.file_vsplit,
         ["alt-t"] = actions.file_tabedit,
@@ -97,14 +97,14 @@ return {
           fullscreen = true,
         },
         files = {
-          actions = vim.tbl_extend("force", {}, opts.files.actions, file_actions),
+          actions = file_actions,
         },
         buffers = {
-          actions = vim.tbl_extend("force", {}, opts.buffers and opts.buffers.actions or {}, file_actions),
+          actions = file_actions,
         },
         grep = {
           RIPGREP_CONFIG_PATH = vim.env.RIPGREP_CONFIG_PATH,
-          actions = vim.tbl_extend("force", {}, opts.buffers and opts.grep.actions or {}, file_actions),
+          actions = file_actions,
         },
         lsp = {
           jump1 = true,
