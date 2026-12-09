@@ -1,0 +1,8 @@
+[tasks.build]
+dir = "{{config_root}}"
+run = """
+set -eu
+context=$(mktemp -d)
+trap 'rmdir "$context"' EXIT
+podman build --no-cache -t localhost/enclo-forbes:latest -f "$PWD/Containerfile.dev" "$context"
+"""

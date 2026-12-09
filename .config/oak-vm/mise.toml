@@ -1,0 +1,33 @@
+# Open the windows11 VM on oak (SPICE on oak's 127.0.0.1:5900) through an SSH tunnel.
+# Usage: mise run oak-vm   /   mise run oak-vm:stop
+
+[tools]
+pitchfork = "latest"
+
+[settings]
+experimental = true # required for [daemons]
+
+[daemons.oak-spice-tunnel]
+run = "exec ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 5930:127.0.0.1:5900 oak"
+ready_port = 5930
+retry = 3
+mise = false
+
+[daemons.oak-spice-viewer]
+# -W keeps this daemon alive until the app quits; the .vv file points at the tunnel.
+run = "exec open -W -a '/Applications/MacOS Spice Client.app' $HOME/.config/oak-vm/oak-windows11.vv"
+depends = ["oak-spice-tunnel"]
+ready_delay = 2
+mise = false
+
+[tasks.oak-vm]
+description = "Open the windows11 VM on oak in MacOS Spice Client over an SSH tunnel"
+daemons = ["oak-spice-viewer"]
+run = "echo 'Viewer open. Close it with: mise run oak-vm:stop'"
+
+[tasks."oak-vm:stop"]
+description = "Close the oak VM viewer and its SSH tunnel"
+run = """
+osascript -e 'quit app "MacOS Spice Client"' || true
+mise daemons stop oak-spice-viewer oak-spice-tunnel
+"""

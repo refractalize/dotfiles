@@ -12,7 +12,6 @@ RUN dnf copr enable -y atim/starship && \
     dnf config-manager addrepo --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo && \
     dnf config-manager addrepo --from-repofile=https://rpm.releases.hashicorp.com/fedora/hashicorp.repo && \
     dnf config-manager addrepo --from-repofile=https://cli.github.com/packages/rpm/gh-cli.repo && \
-    dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:TheLocehiliosan:yadm/Fedora_43/home:TheLocehiliosan:yadm.repo && \
     rpm --import https://packages.microsoft.com/keys/microsoft.asc && \
     dnf install -y fedora-workstation-repositories dnf5-plugins && \
     echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\nautorefresh=1\ntype=rpm-md\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" > /etc/yum.repos.d/vscode.repo
@@ -26,6 +25,7 @@ RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:scottames:ghostty
     esac && \
     dnf install -y \
     glibc-langpack-en \
+    kitty-terminfo \
     zsh \
     postgresql \
     git git-delta \
@@ -54,7 +54,6 @@ RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:scottames:ghostty
     terraform \
     gh \
     codex \
-    yadm \
     mise \
     caddy \
     chromium \
@@ -76,6 +75,13 @@ RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:scottames:ghostty
     sqlite \
     && dnf clean all
 
+# The former OBS Fedora repository is gone. Install the upstream yadm release.
+RUN git clone --quiet --depth 1 --branch 3.5.0 https://github.com/yadm-dev/yadm.git /tmp/yadm && \
+    cd /tmp/yadm && install -Dm755 yadm /usr/local/bin/yadm && \
+    install -Dm644 yadm.1 /usr/local/share/man/man1/yadm.1 && \
+    mkdir -p /usr/share/doc/yadm && cp -r CHANGES CONTRIBUTORS LICENSE README.md completion contrib /usr/share/doc/yadm/ && \
+    cd / && rm -rf /tmp/yadm
+
 RUN CARGO_INSTALL_ROOT=/usr/local \
     cargo install --git https://git.grothesque.org/zsh_history
 
@@ -94,3 +100,18 @@ RUN arch="$(rpm --eval '%{_arch}')" && \
 COPY <<'ENCLO_REGISTRY_SEARCH' /etc/containers/registries.conf.d/999-enclo-search.conf
 unqualified-search-registries = ["docker.io"]
 ENCLO_REGISTRY_SEARCH
+
+# Enclo SSH access. DEV_UID must be the Podman machine's rootless UID, which is
+# usually your macOS UID: podman info --format '{{(index .Host.IDMappings.UIDMap 0).HostID}}'
+RUN dnf install -y --setopt=install_weak_deps=False openssh-server openssh-clients sudo && dnf clean all
+
+ARG DEV_UID=1000
+ARG DEV_GID=1000
+RUN groupadd --gid "${DEV_GID}" tim \
+    && useradd --uid "${DEV_UID}" --gid tim --home-dir /home/tim --shell /usr/bin/zsh --password '*' --no-create-home tim \
+    && install -d -m 0700 -o tim -g tim /home/tim \
+    && printf 'tim ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/enclo \
+    && chmod 0440 /etc/sudoers.d/enclo \
+    && rm -f /etc/ssh/ssh_host_*key*
+ENV HOME=/home/tim USER=tim LOGNAME=tim
+CMD ["/usr/sbin/sshd", "-D", "-e"]

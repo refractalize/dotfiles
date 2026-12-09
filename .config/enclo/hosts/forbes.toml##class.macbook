@@ -1,0 +1,60 @@
+[container]
+image = "localhost/dev-container:latest"
+timezone = "local"
+pids_limit = 8192
+volumes = ["/Volumes/dev:/Volumes/dev"]
+
+[ssh]
+user = "tim"
+
+# Rootless Podman inside the container. Enclo writes tim's subuid/subgid ranges on
+# each start; images and volumes live in the managed home. Needs `host recreate`.
+[nested_podman]
+enabled = true
+
+# systemd as PID 1 manages nested Podman's runtime mounts across restarts.
+[systemd]
+enabled = true
+# Host services that fail in a container; DNS comes from Podman's resolv.conf.
+mask = [
+  "polkit.service",
+  "rtkit-daemon.service",
+  "systemd-oomd.service",
+  "systemd-oomd.socket",
+  "systemd-resolved.service",
+  "systemd-resolved-monitor.socket",
+  "systemd-resolved-varlink.socket",
+]
+
+# Same as the Linux profile: keep tim's user manager running, and don't cap
+# nested containers with systemd's default task limits (uid 501 on macOS).
+[container.init]
+command = """
+loginctl enable-linger tim
+systemctl set-property enclo-sshd.service TasksMax=infinity
+systemctl set-property user-501.slice TasksMax=infinity
+"""
+
+[[instance_volumes]]
+name = "home"
+target = { home = true }
+
+# Runs once as tim in the new home, before services (no secrets), so the public
+# HTTPS remote is used. Safe to rerun: enclo host volume-init forbes home --rerun
+[instance_volumes.init]
+timeout_secs = 600
+command = """
+set -eu
+if [ ! -d "$HOME/.local/share/yadm/repo.git" ]; then
+  yadm clone --no-bootstrap https://github.com/refractalize/dotfiles.git
+fi
+yadm config local.class container
+yadm alt
+# Local nvim plugins under ~/src/nvim-plugins, loaded by lazy.nvim's dev path.
+yadm submodule update --init --recursive
+# zgen is sourced by .zshrc but not part of the dotfiles.
+if [ ! -f "$HOME/.zgen/zgen.zsh" ]; then
+  rm -rf "$HOME/.zgen"
+  git clone --quiet https://github.com/tarjoilija/zgen.git "$HOME/.zgen"
+fi
+"""

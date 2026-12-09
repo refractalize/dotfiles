@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+# Enable Codex automatically only in containers running systemd.
+# Keep the unit portable: ordinary hosts may still enable it manually.
+if ! command -v systemd-detect-virt >/dev/null 2>&1 ||
+   ! systemd-detect-virt --container --quiet; then
+    exit 0
+fi
+if [ ! -d /run/systemd/system ]; then
+    echo 'Skipping Codex setup: this container is not running systemd.'
+    exit 0
+fi
+
+unit=codex-app-server.service
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+if [ ! -f "$config_home/systemd/user/$unit" ]; then
+    echo "Missing user unit: $config_home/systemd/user/$unit" >&2
+    exit 1
+fi
+
+# This creates the enablement symlink without requiring a running user bus.
+# Enclo's container.init hook enables lingering after home initialization.
+systemctl --user --no-reload enable "$unit"
+
+runtime_dir=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+if [ -S "$runtime_dir/bus" ]; then
+    export XDG_RUNTIME_DIR="$runtime_dir"
+    systemctl --user daemon-reload
+    systemctl --user start "$unit"
+else
+    echo 'Codex enabled; it will start when the systemd user manager starts.'
+fi

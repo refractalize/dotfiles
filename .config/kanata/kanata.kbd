@@ -1,0 +1,108 @@
+;; Kanata config for macOS, ported from keyd on oak (~/.config/keyd/default.conf).
+;;
+;; Like keyd + XKB on Linux: kanata works on physical US QWERTY keys only,
+;; and the macOS "Eclipse" input source (~/Library/Keyboard Layouts/Eclipse.bundle)
+;; turns them into Eclipse letters. Cmd shortcuts follow Eclipse too, so
+;; shortcut OUTPUTS below name the physical key where the Eclipse letter sits:
+;;   Eclipse W = physical M, C = physical J, V = physical T.
+
+(defcfg
+  process-unmapped-keys yes
+  ;; keyd lettermod 150 ms idle guard: a tap-hold key pressed within
+  ;; 150 ms of the previous keypress always taps (fast typing never misfires).
+  tap-hold-require-prior-idle 150
+  ;; keyd [ids] excluded 3297:1977 (ZSA Voyager), which does its own layout.
+  ;; macOS kanata matches by product name; check with `kanata --list` while plugged in.
+  macos-dev-names-exclude ("Voyager")
+)
+
+(defsrc
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12  fn
+  caps
+  q    w    e    r    t    y    u    i    o    p
+  a    s    d    f    g    h    j    k    l    ;
+  z    x    c    v    b    n    m
+  spc
+)
+
+(defvar
+  tt 200   ;; tap timeout
+  ht 200   ;; hold timeout
+)
+
+(defvirtualkeys
+  ;; Cmd held down by the app switcher until Space is released.
+  switcher-cmd lmet
+)
+
+(defalias
+  ;; Tap space for space; hold 200 ms for nav (keyd: overloadt).
+  ;; Releasing Space also releases the app switcher's Cmd, which picks the app.
+  spc (tap-hold $tt $ht spc
+        (multi (layer-while-held nav) (on-release release-vkey switcher-cmd)))
+
+  ;; fn: hold for real F1-F12 (and keep fn itself held for fn+arrows etc).
+  fn (multi fn (layer-while-held fkeys))
+
+  ;; App switcher: hold Space, tap R (next) / E (previous), release Space.
+  ;; Cmd stays held between taps so the switcher stays open. The taps send
+  ;; Cmd-Tab themselves because the virtual Cmd lands a moment after the Tab.
+  app-next (multi (on-press press-vkey switcher-cmd) M-tab)
+  app-prev (multi (on-press press-vkey switcher-cmd) M-S-tab)
+
+  ;; Home-row mods (keyd: lettermod = permissive hold + idle guard).
+  ;; keyd meta = Super, which is Cmd here.
+  a (tap-hold-release $tt $ht a lsft)
+  s (tap-hold-release $tt $ht s lalt)
+  d (tap-hold-release $tt $ht d lctl)
+  f (tap-hold-release $tt $ht f lmet)
+  j (tap-hold-release $tt $ht j lmet)
+  k (tap-hold-release $tt $ht k lctl)
+  l (tap-hold-release $tt $ht l lalt)
+  ; (tap-hold-release $tt $ht ; lsft)
+
+  ;; Nav layer mods (keyd: overloadt2 = permissive hold).
+  ;; Taps are the macOS equivalents of the Linux shortcuts:
+  ;;   Linux Ctrl-Shift-C (terminal copy) / Ctrl-C  ->  Cmd-C   (physical J)
+  ;;   Linux Ctrl-V                                ->  Cmd-V   (physical T)
+  na (tap-hold-release $tt $ht a lsft)
+  ns (tap-hold-release $tt $ht M-j lalt)
+  nd (tap-hold-release $tt $ht M-j lctl)
+  nf (tap-hold-release $tt $ht M-t lmet)
+)
+
+;; Top row: kanata grabs the keyboard before macOS turns the F-keys into
+;; media keys, so do that here (MacBook icons). Hold fn for real F1-F12.
+;;   F3 Mission Control = Ctrl-Up, F4 Spotlight = Cmd-Space.
+;;   F5 (dictation) and F6 (Do Not Disturb) have no key code, so stay F5/F6.
+(deflayer main
+  brdn brup C-up M-spc f5  f6   prev pp   next mute vold volu @fn
+  esc
+  _    _    _    _    _    _    _    _    _    _
+  @a   @s   @d   @f   _    _    @j   @k   @l   @;
+  _    _    _    _    _    _    _
+  @spc
+)
+
+;; Other macOS swaps from the Linux version:
+;;   Ctrl-W (physical M) -> Cmd-W;  Alt-Tab -> Cmd-Tab (held, see @app-next);
+;;   Home / End -> Cmd-Left / Cmd-Right (line start / end).
+;; Ctrl-Tab / Ctrl-Shift-Tab (next / previous tab) are unchanged.
+(deflayer nav
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _
+  _    M-m  @app-prev @app-next _  _    M-lft up   M-rght _
+  @na  @ns  @nd  @nf  _    _    lft  down rght ;
+  _    C-S-tab C-tab _ _  _    _
+  _
+)
+
+;; fn held: real F-keys.
+(deflayer fkeys
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12  _
+  _
+  _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _
+  _
+)

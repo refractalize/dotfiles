@@ -1,0 +1,41 @@
+# Migrated from the legacy module profile on 2026-11-23.
+# Uses bridge networking; host networking is not supported by the SSH backend.
+# Existing bind-mounted home is preserved; Podman runs inside this container.
+# SSH uses fixed loopback port 2223; the image supplies the zsh login shell.
+[container]
+pids_limit = 8192
+timezone = "local"
+image = "localhost/enclo-forbes:latest"
+keep_groups = true
+volumes = [
+  "/home/tim/dev-home:/home/tim",
+  "/home/tim/dev:/home/tim/dev",
+  "/home/tim/qmk_firmware:/home/tim/qmk_firmware",
+  "/run/user/1000/gnupg/S.gpg-agent.ssh:/run/ssh-agent.sock",
+]
+env = ["SSH_AUTH_SOCK=/run/ssh-agent.sock"]
+
+[container.init]
+command = """
+loginctl enable-linger tim
+systemctl set-property enclo-sshd.service TasksMax=infinity
+systemctl set-property user-1000.slice TasksMax=infinity
+"""
+
+[ssh]
+user = "tim"
+host_port = 2223
+
+[gpu]
+nvidia = ["all"]
+drm = true
+
+[desktop]
+wayland = true
+
+[nested_podman]
+enabled = true
+proc_mount = "host"
+
+[systemd]
+enabled = true
