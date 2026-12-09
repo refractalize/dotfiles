@@ -1,0 +1,75 @@
+;; Kanata config for macOS, ported from keyd on oak (~/.config/keyd/default.conf).
+;;
+;; Like keyd + XKB on Linux: kanata works on physical US QWERTY keys only,
+;; and the macOS "Eclipse" input source (~/Library/Keyboard Layouts/Eclipse.bundle)
+;; turns them into Eclipse letters. Cmd shortcuts follow Eclipse too, so
+;; shortcut OUTPUTS below name the physical key where the Eclipse letter sits:
+;;   Eclipse W = physical M, C = physical J, V = physical T.
+
+(defcfg
+  process-unmapped-keys yes
+  ;; keyd lettermod 150 ms idle guard: a tap-hold key pressed within
+  ;; 150 ms of the previous keypress always taps (fast typing never misfires).
+  tap-hold-require-prior-idle 150
+  ;; keyd [ids] excluded 3297:1977 (ZSA Voyager), which does its own layout.
+  ;; macOS kanata matches by product name; check with `kanata --list` while plugged in.
+  macos-dev-names-exclude ("Voyager")
+)
+
+(defsrc
+  caps
+  q    w    e    r    t    y    u    i    o    p
+  a    s    d    f    g    h    j    k    l    ;
+  z    x    c    v    b    n    m
+  spc
+)
+
+(defvar
+  tt 200   ;; tap timeout
+  ht 200   ;; hold timeout
+)
+
+(defalias
+  ;; Tap space for space; hold 200 ms for nav (keyd: overloadt).
+  spc (tap-hold $tt $ht spc (layer-while-held nav))
+
+  ;; Home-row mods (keyd: lettermod = permissive hold + idle guard).
+  ;; keyd meta = Super, which is Cmd here.
+  a (tap-hold-release $tt $ht a lsft)
+  s (tap-hold-release $tt $ht s lalt)
+  d (tap-hold-release $tt $ht d lctl)
+  f (tap-hold-release $tt $ht f lmet)
+  j (tap-hold-release $tt $ht j lmet)
+  k (tap-hold-release $tt $ht k lctl)
+  l (tap-hold-release $tt $ht l lalt)
+  ; (tap-hold-release $tt $ht ; lsft)
+
+  ;; Nav layer mods (keyd: overloadt2 = permissive hold).
+  ;; Taps are the macOS equivalents of the Linux shortcuts:
+  ;;   Linux Ctrl-Shift-C (terminal copy) / Ctrl-C  ->  Cmd-C   (physical J)
+  ;;   Linux Ctrl-V                                ->  Cmd-V   (physical T)
+  na (tap-hold-release $tt $ht a lsft)
+  ns (tap-hold-release $tt $ht M-j lalt)
+  nd (tap-hold-release $tt $ht M-j lctl)
+  nf (tap-hold-release $tt $ht M-t lmet)
+)
+
+(deflayer main
+  esc
+  _    _    _    _    _    _    _    _    _    _
+  @a   @s   @d   @f   _    _    @j   @k   @l   @;
+  _    _    _    _    _    _    _
+  @spc
+)
+
+;; Other macOS swaps from the Linux version:
+;;   Ctrl-W (physical M) -> Cmd-W;  Alt-Tab -> Cmd-Tab;
+;;   Home / End -> Cmd-Left / Cmd-Right (line start / end).
+;; Ctrl-Tab / Ctrl-Shift-Tab (next / previous tab) are unchanged.
+(deflayer nav
+  _
+  _    M-m  M-S-tab M-tab _  _    M-lft up   M-rght _
+  @na  @ns  @nd  @nf  _    _    lft  down rght ;
+  _    C-S-tab C-tab _ _  _    _
+  _
+)
