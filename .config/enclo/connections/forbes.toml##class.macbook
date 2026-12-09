@@ -11,7 +11,6 @@ LANG = "en_US.UTF-8"
 
 [services.secrets]
 config = "../secrets.toml"
-client_binary = "/Users/tim/.local/bin/linux/enclo-container-client"
 remote_proxy_port = 18080
 proxy_mode = "explicit"
 
@@ -19,3 +18,7 @@ proxy_mode = "explicit"
 [services.agent_skills]
 enabled = true
 agents = ["agents", "claude"]
+
+# Run gh through the secrets proxy when tools call it by name in the container.
+[services.shims]
+programs = ["gh"]

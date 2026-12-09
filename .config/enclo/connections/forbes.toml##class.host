@@ -9,7 +9,6 @@ SSH_AUTH_SOCK = "/run/ssh-agent.sock"
 
 [services.secrets]
 config = "../forbes.toml"
-client_binary = "/home/tim/.local/bin/enclo-container-client"
 remote_proxy_port = 18080
 proxy_mode = "explicit"
 
@@ -27,3 +26,7 @@ socket_directory = "/dev/shm/enclo-web-1000"
 
 [services.tunnel]
 enabled = true
+
+# Run gh through the secrets proxy when tools call it by name in the container.
+[services.shims]
+programs = ["gh"]

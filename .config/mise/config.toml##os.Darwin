@@ -1,0 +1,73 @@
+[tools]
+node = "latest"
+npm = "latest"
+uv = "latest"
+
+[settings]
+minimum_release_age = "7d"
+
+[settings.status]
+show_env = true
+
+[tasks.oak-vm]
+description = "Open the windows11 VM on oak in MacOS Spice Client (daemons in ~/.config/oak-vm)"
+run = "mise -C ~/.config/oak-vm run oak-vm"
+
+[tasks."oak-vm:stop"]
+description = "Close the oak VM viewer and its SSH tunnel"
+run = "mise -C ~/.config/oak-vm run oak-vm:stop"
+
+[tasks.aws-login]
+description = "Get an AWS console login URL onto the clipboard for pasting into the oak VM"
+usage = 'arg "[profile]" default="sem-automation-production" help="aws-vault profile"'
+raw = true # connect straight to the terminal so the prompts and Enter-to-copy work
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+profile="${usage_profile:-sem-automation-production}"
+
+copy() { printf '%s' "$1" | pbcopy; }
+show() { # show <label> <url>
+  printf '\\n%s (copied to clipboard):\\n\\n%s\\n\\n' "$1" "$2"
+}
+
+# Make sure the VM window is open (no-op if it already is).
+mise run oak-vm >/dev/null 2>&1
+
+# 1. SSO sign-in. aws-vault skips this when it still has a valid SSO token.
+#    --stdout prints the link instead of opening the Mac browser.
+log=$(mktemp)
+trap 'rm -f "$log"; [ -n "${pid:-}" ] && kill "$pid" 2>/dev/null || true' EXIT
+aws-vault exec --stdout "$profile" -- true 2>"$log" &
+pid=$!
+link=""
+while kill -0 "$pid" 2>/dev/null; do
+  if [ -z "$link" ]; then
+    link=$(grep -m1 '^https://' "$log" || true)
+    if [ -n "$link" ]; then
+      copy "$link"
+      show "SSO sign-in link" "$link"
+      echo "Click into the VM, paste it in the browser and approve (expires in 10 min)."
+      [ -t 0 ] && echo "Press Enter to copy it again. Waiting for approval..."
+    fi
+  fi
+  if [ -n "$link" ] && [ -t 0 ] && read -r -t 1 _; then
+    copy "$link"; echo "Copied again."
+  else
+    sleep 0.5
+  fi
+done
+if ! wait "$pid"; then cat "$log" >&2; exit 1; fi
+pid=""
+
+# 2. Console sign-in URL (valid for about 15 minutes).
+url=$(aws-vault login --stdout "$profile")
+copy "$url"
+show "AWS console URL for $profile" "$url"
+echo "Click into the VM and paste it in the browser."
+if [ -t 0 ]; then
+  while read -r -p "Press Enter to copy it again, or q to quit: " answer && [ "$answer" != q ]; do
+    copy "$url"; echo "Copied again."
+  done
+fi
+"""
