@@ -29,9 +29,21 @@
   ht 200   ;; hold timeout
 )
 
+(defvirtualkeys
+  ;; Cmd held down by the app switcher until Space is released.
+  switcher-cmd lmet
+)
+
 (defalias
   ;; Tap space for space; hold 200 ms for nav (keyd: overloadt).
-  spc (tap-hold $tt $ht spc (layer-while-held nav))
+  ;; Releasing Space also releases the app switcher's Cmd, which picks the app.
+  spc (tap-hold $tt $ht spc
+        (multi (layer-while-held nav) (on-release release-vkey switcher-cmd)))
+
+  ;; App switcher: hold Space, tap R (next) / E (previous), release Space.
+  ;; Cmd stays held between taps so the switcher stays open.
+  app-next (multi (on-press press-vkey switcher-cmd) tab)
+  app-prev (multi (on-press press-vkey switcher-cmd) S-tab)
 
   ;; Home-row mods (keyd: lettermod = permissive hold + idle guard).
   ;; keyd meta = Super, which is Cmd here.
@@ -63,12 +75,12 @@
 )
 
 ;; Other macOS swaps from the Linux version:
-;;   Ctrl-W (physical M) -> Cmd-W;  Alt-Tab -> Cmd-Tab;
+;;   Ctrl-W (physical M) -> Cmd-W;  Alt-Tab -> Cmd-Tab (held, see @app-next);
 ;;   Home / End -> Cmd-Left / Cmd-Right (line start / end).
 ;; Ctrl-Tab / Ctrl-Shift-Tab (next / previous tab) are unchanged.
 (deflayer nav
   _
-  _    M-m  M-S-tab M-tab _  _    M-lft up   M-rght _
+  _    M-m  @app-prev @app-next _  _    M-lft up   M-rght _
   @na  @ns  @nd  @nf  _    _    lft  down rght ;
   _    C-S-tab C-tab _ _  _    _
   _
