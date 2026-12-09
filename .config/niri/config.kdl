@@ -732,9 +732,9 @@ debug {
 }
 
 // DMS Include Configs
-include "dms/input.kdl"
-include "dms/layout.kdl"
-include "dms/windowrules.kdl"
-include "dms/cursor.kdl"
-include "dms/outputs.kdl"
+include optional=true "dms/input.kdl"
+include optional=true "dms/layout.kdl"
+include optional=true "dms/windowrules.kdl"
+include optional=true "dms/cursor.kdl"
+include optional=true "dms/outputs.kdl"
 include optional=true "outputs.local.kdl"
