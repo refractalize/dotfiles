@@ -9,11 +9,11 @@ mouse-scroll-multiplier = 1
 scrollback-limit = 100000000
 
 font-family = Iosevka Light
-font-size = 12
+font-size = 15
 
 notify-on-command-finish = unfocused
 
-command = $HOME/.local/bin/enclo enter
+command = $HOME/.local/bin/enclo session --workdir $PWD forbes
 keybind = super+shift+t=new_window
 keybind = performable:ctrl+c=copy_to_clipboard:plain
 keybind = ctrl+v=paste_from_clipboard
@@ -26,3 +26,4 @@ keybind = ctrl+alt+j=write_screen_file:copy,vt
 keybind = ctrl+shift+zero=increase_font_size:1
 keybind = ctrl+shift+equal=increase_font_size:1
 keybind = ctrl+shift+_=decrease_font_size:1
+keybind = ctrl+enter=unbind

@@ -4,6 +4,7 @@ monorepo_root = true
 config_roots = [".config/enclo"]
 
 [tools]
+"github:openai/tunnel-client" = { version = "0.0.22", asset_pattern = "tunnel-client-v0.0.22-linux-amd64.zip" }
 node = "latest"
 npm = "latest"
 pitchfork = { version = "latest", workflow = "release.yml@refs/heads/main" }

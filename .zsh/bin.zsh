@@ -1,1 +1,2 @@
-export PATH=$HOME/.local/bin:$HOME/bin:$PATH
+typeset -gU PATH path
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
