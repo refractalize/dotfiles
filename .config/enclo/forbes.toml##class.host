@@ -28,6 +28,12 @@ name = "pass"
 [[store.backends]]
 name = "aws-vault"
 
+# Credentials for role profiles (role_arn) last 15 minutes, the AWS minimum,
+# instead of aws-vault's 1-hour default. SSO profiles keep the session length
+# set by their IAM Identity Center permission set.
+[store.backends.env]
+AWS_ASSUME_ROLE_TTL = "15m"
+
 # Access control for the Unix socket secrets service.
 [secrets.access]
 mode  = "deny-all"
