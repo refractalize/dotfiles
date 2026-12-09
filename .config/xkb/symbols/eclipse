@@ -1,11 +1,10 @@
-// Eclipse PG, mapped to standard US QWERTY physical positions.
-// Source: eclipse-pg.jsonc
-// Install without the .xkb extension at ~/.config/xkb/symbols/eclipse-pg
+// Eclipse, mapped to standard US QWERTY physical positions.
+// Install without the .xkb extension at ~/.config/xkb/symbols/eclipse
 
 default partial alphanumeric_keys
 xkb_symbols "basic" {
     include "us(basic)"
-    name[Group1] = "Eclipse PG";
+    name[Group1] = "Eclipse";
 
     // Top row
     key <AD01> { [ b, B ] };
@@ -14,7 +13,7 @@ xkb_symbols "basic" {
     key <AD04> { [ l, L ] };
     key <AD05> { [ v, V ] };
     key <AD06> { [ j, J ] };
-    key <AD07> { [ p, P ] };
+    key <AD07> { [ g, G ] };
     key <AD08> { [ o, O ] };
     key <AD09> { [ u, U ] };
     key <AD10> { [ semicolon, colon ] };
@@ -38,7 +37,7 @@ xkb_symbols "basic" {
     key <AB03> { [ k, K ] };
     key <AB04> { [ m, M ] };
     key <AB05> { [ q, Q ] };
-    key <AB06> { [ g, G ] };
+    key <AB06> { [ p, P ] };
     key <AB07> { [ w, W ] };
     key <AB08> { [ period, greater ] };
     key <AB09> { [ slash, question ] };
